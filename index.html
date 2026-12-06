@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Texas Surplus Wire Closed-Lot Index</title>
+<style>
+:root{--bg:#0f1115;--card:#181b22;--line:#2a2f3a;--fg:#e6e8ec;--muted:#9aa3b2;--ok:#3fb950;--warn:#d29922}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:28px 18px 64px}
+h1{font-size:26px;margin:0 0 6px}
+h2{font-size:18px;margin:28px 0 10px}
+p{margin:6px 0}
+.muted{color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:14px 0}
+.kv{display:flex;gap:22px;flex-wrap:wrap;margin:6px 0}
+.kv div{min-width:150px}
+.kv b{display:block;font-size:22px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+input,select{background:#0b0d11;color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px}
+input[type=number]{width:120px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:7px 8px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;border-top:0}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+a{color:#58a6ff}
+.note{border-left:3px solid var(--warn);padding-left:12px}
+.footer{color:var(--muted);font-size:13px;margin-top:28px;border-top:1px solid var(--line);padding-top:12px}
+code{background:#0b0d11;padding:1px 5px;border-radius:4px;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>Texas Surplus Wire Closed-Lot Index</h1>
+<p>What surplus wire and cable lots actually closed at. Built from the open CC-BY 4.0 dataset of completed U.S. federal (GSA) surplus auctions. No marketplace is scraped.</p>
+
+<div class="card note">
+<b>Informational only.</b> Figures are last-observed bids on closed lots, not confirmed hammer prices, and lots are mostly scrap/reclaim lots with no footage in the public record. This page is not an appraisal, not an offer to buy, and carries no warranty. Do not quote it as a price per foot.
+</div>
+
+<div class="card">
+<div class="kv">
+<div><b id="k-closed">–</b><span class="muted">core lots closed with a bid</span></div>
+<div><b id="k-tx">–</b><span class="muted">of the core lots, in Texas</span></div>
+<div><b id="k-med">–</b><span class="muted">median bid (core, all)</span></div>
+<div><b id="k-txmed">–</b><span class="muted">median bid (core, TX)</span></div>
+<div><b id="k-range">–</b><span class="muted">middle 50% (core, all)</span></div>
+</div>
+<p class="muted" id="k-when"></p>
+<p class="muted" id="k-conc"></p>
+</div>
+
+<h2>Lot value bracket</h2>
+<p class="muted">Shows which past closed lots fall in the same bid range as your lot. It does not price your lot.</p>
+<div class="card">
+<div class="row">
+<label>State <select id="f-st"><option value="">All</option></select></label>
+<label>Min bid <input type="number" id="f-min" value="0" min="0" step="100"></label>
+<label>Max bid <input type="number" id="f-max" value="" min="0" step="100" placeholder="none"></label>
+<label>Keyword <input type="search" id="f-q" placeholder="copper, THHN, reel…"></label>
+<label>Lot type <select id="f-ty"><option value="">All types</option></select></label>
+<button id="go" style="background:#238636;color:#fff;border:0;border-radius:8px;padding:9px 16px;font-size:14px;cursor:pointer">Show lots</button>
+</div>
+<p id="f-sum" class="muted"></p>
+</div>
+
+<h2>Closed lots</h2>
+<div class="card">
+<table>
+<thead><tr><th class="n">Bid USD</th><th class="n">Bids</th><th>State</th><th>Closed</th><th>Lot type</th><th>Title</th><th>Source</th></tr></thead>
+<tbody id="tbody"></tbody>
+</table>
+<p class="muted" id="more"></p>
+</div>
+
+<h2>By month</h2>
+<div class="card"><table><thead><tr><th>Month</th><th class="n">Closed lots</th><th class="n">Median bid</th></tr></thead><tbody id="tbody-m"></tbody></table></div>
+
+<h2>Submit a closed lot</h2>
+<p>Know a wire or cable lot that closed? Send the lot title, state, close date and final price to <a href="mailto:info@cincinnatusmanagement.com?subject=Closed%20wire%20lot">info@cincinnatusmanagement.com</a> with a link to the public listing where it appears. We publish lots we can verify from a public page and credit the source.</p>
+<p class="muted">Buyers: we make written per-lot referrals only. Cincinnatus Management LLC takes no title to, and no possession of, any wire or cable.</p>
+
+<div class="footer">
+<p>Data: <span id="attr"></span>. Snapshot <span id="snap"></span>.</p>
+<p>© <span id="yr"></span> Cincinnatus Management LLC · 12060 Trotwood Dr, Austin, TX 78753-6967 · <a href="mailto:info@cincinnatusmanagement.com">info@cincinnatusmanagement.com</a></p>
+</div>
+</main>
+<script src="data.js"></script>
+<script>
+(function(){
+var L=window.LOTS||[],M=window.META||{};
+var $=function(id){return document.getElementById(id);};
+var money=function(v){return '$'+Number(v).toLocaleString('en-US',{maximumFractionDigits:0});};
+var median=function(a){if(!a.length)return null;var s=a.slice().sort(function(x,y){return x-y;});return s[Math.floor(s.length/2)];};
+var sts={};L.forEach(function(r){sts[r.st]=1;});
+Object.keys(sts).sort().forEach(function(s){if(!s)return;var o=document.createElement('option');o.value=s;o.textContent=s;$('f-st').appendChild(o);});
+var tys={};L.forEach(function(r){tys[r.y]=1;});Object.keys(tys).sort().forEach(function(y){var o=document.createElement('option');o.value=y;o.textContent=y;$('f-ty').appendChild(o);});
+$('k-closed').textContent=M.core_closed;$('k-tx').textContent=M.core_closed_tx;
+$('k-med').textContent=M.median_bid?money(M.median_bid):'–';
+$('k-txmed').textContent=M.median_tx?money(M.median_tx):'–';
+$('k-range').textContent=(M.p25&&M.p75)?money(M.p25)+' – '+money(M.p75):'–';
+$('k-when').textContent='Copper/aluminum reclaim and building/power lots, closed between '+(M.date_min||'?')+' and '+(M.date_max||'?')+'.';
+var td=(M.top_close_days||[]).map(function(x){return x[0]+' ('+x[1]+' lots)';}).join(', ');
+$('k-conc').textContent='Thin sample: '+M.core_closed+' lots in total, '+Math.round((M.top_two_day_share||0)*100)+'% of them closing on two dates ('+td+'), across '+M.months_with_core_lots+' months. Read the figures as what happened at one or two sales, not as a market trend.';
+$('attr').textContent=M.attribution||'';$('snap').textContent=(M.generated_utc||'')+' · latest closing date in source data: '+(M.dataset_generated||'?');$('yr').textContent=new Date().getFullYear();
+var LIMIT=200;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function go(){
+ var st=$('f-st').value,mn=parseFloat($('f-min').value),mx=parseFloat($('f-max').value),q=$('f-q').value.trim().toLowerCase(),ty=$('f-ty').value;
+ var rows=L.filter(function(r){return (!st||r.st===st)&&(!ty||r.y===ty)&&(!isFinite(mn)||r.bid>=mn)&&(!isFinite(mx)||r.bid<=mx)&&(!q||(r.t+' '+r.city).toLowerCase().indexOf(q)>=0);});
+ var bids=rows.map(function(r){return r.bid;}),md=median(bids);
+ $('f-sum').textContent=rows.length+' lot(s) found'+(rows.length?'; median bid '+money(md):'');
+ var h='';rows.slice(0,LIMIT).forEach(function(r){
+  h+='<tr><td class="n">'+money(r.bid)+'</td><td class="n">'+r.bids+'</td><td>'+esc(r.st)+'</td><td>'+esc(r.d)+'</td><td>'+esc(r.y)+'</td><td>'+esc(r.t)+'</td><td><a href="'+esc(r.u)+'" rel="noopener noreferrer" target="_blank">GSA lot</a></td></tr>';
+ });
+ $('tbody').innerHTML=h;$('more').textContent=rows.length>LIMIT?'Showing first '+LIMIT+' of '+rows.length+'.':'';window.__lastCount=rows.length;
+}
+$('go').addEventListener('click',go);['f-q','f-min','f-max'].forEach(function(id){$(id).addEventListener('keyup',function(e){if(e.key==='Enter')go();});});['f-st','f-ty'].forEach(function(id){$(id).addEventListener('change',go);});
+var hm='';Object.keys(M.by_month||{}).sort().forEach(function(k){var v=M.by_month[k];hm+='<tr><td>'+esc(k)+'</td><td class="n">'+v.n+'</td><td class="n">'+money(v.median)+'</td></tr>';});
+$('tbody-m').innerHTML=hm;
+window.INDEX_READY=true;go();
+})();
+</script>
+</body>
+</html>

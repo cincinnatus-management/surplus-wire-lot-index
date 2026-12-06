@@ -1,0 +1,112 @@
+{
+ "generated_utc": "2026-12-06T09:52Z",
+ "dataset_rows": 20147,
+ "dataset_generated": "2026-12-02",
+ "dataset_generated_basis": "latest ended_at in the source CSV (not a published file date)",
+ "dataset_sha256_16": "b2a15457c60c25d4",
+ "wire_lots_all": 87,
+ "closed_with_bid": 70,
+ "core_closed": 47,
+ "closed_tx": 48,
+ "core_closed_tx": 45,
+ "median_bid": 2573.0,
+ "p25": 1353.0,
+ "p75": 5600.0,
+ "median_tx": 2216.0,
+ "with_starting_bid": 0,
+ "date_min": "2026-05-28",
+ "date_max": "2026-11-19",
+ "by_state": [
+  [
+   "TX",
+   48
+  ],
+  [
+   "MO",
+   6
+  ],
+  [
+   "CO",
+   3
+  ],
+  [
+   "AL",
+   2
+  ],
+  [
+   "OK",
+   2
+  ],
+  [
+   "CA",
+   1
+  ],
+  [
+   "IN",
+   1
+  ],
+  [
+   "MT",
+   1
+  ],
+  [
+   "KY",
+   1
+  ],
+  [
+   "AZ",
+   1
+  ],
+  [
+   "PA",
+   1
+  ],
+  [
+   "AK",
+   1
+  ]
+ ],
+ "by_type": {
+  "copper/aluminum reclaim": 39,
+  "building/power wire or cable": 8,
+  "wire/cable, type unstated": 11,
+  "fiber optic / data cable": 12
+ },
+ "top_close_days": [
+  [
+   "2026-09-16",
+   36
+  ],
+  [
+   "2026-09-15",
+   8
+  ],
+  [
+   "2026-11-19",
+   1
+  ]
+ ],
+ "top_day_share": 0.766,
+ "top_two_day_share": 0.936,
+ "months_with_core_lots": 4,
+ "by_month": {
+  "2026-05": {
+   "n": 1,
+   "median": 300.0
+  },
+  "2026-07": {
+   "n": 1,
+   "median": 5600.0
+  },
+  "2026-09": {
+   "n": 44,
+   "median": 2573.0
+  },
+  "2026-11": {
+   "n": 1,
+   "median": 18040.0
+  }
+ },
+ "attribution": "GovAuctions (https://govauctions.app), U.S. Government (GSA) Surplus Auction Dataset, CC-BY 4.0",
+ "source": "https://raw.githubusercontent.com/benswork-space/us-government-surplus-dataset/main/us-gsa-surplus-auctions.csv"
+}
