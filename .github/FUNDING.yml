@@ -1,0 +1,3 @@
+# Funding metadata - GitHub docs: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/displaying-a-sponsor-button-in-your-repository
+# 'custom' renders up to four external buttons with NO GitHub Sponsors enrollment (no Stripe, no KYC).
+custom: ["https://cincinnatus-management.github.io/trade-bom-normalizer/sponsor/"]
